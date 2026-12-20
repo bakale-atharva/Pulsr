@@ -9,10 +9,13 @@ import {
   computeStagePercentages,
   epochMsToLocalDateTime,
   estimateSleepCycles,
+  findOverlappingSegmentIndices,
   formatBedtimeOffset,
   localDateTimeToEpochMs,
+  resolveClockTimeInNight,
   sleepTrainingGuidance,
   summarizeBedtimeRegularity,
+  summarizeSegments,
   validateAndSortSleepNight,
   wakingDateFromEndAt,
 } from "./sleep-reference";
@@ -200,6 +203,44 @@ describe("sleep reference data", () => {
     ).toEqual({
       level: "rest",
       message: "Walk or stretch today.",
+    });
+  });
+
+  it("resolves clock times across midnight, summarizes segments, and detects overlaps", () => {
+    const startAt = localDateTimeToEpochMs("2026-12-19", "23:40", "Asia/Kolkata");
+    const endAt = localDateTimeToEpochMs("2026-12-20", "07:10", "Asia/Kolkata");
+
+    expect(
+      resolveClockTimeInNight("23:55", startAt, endAt, "Asia/Kolkata"),
+    ).toBe(localDateTimeToEpochMs("2026-12-19", "23:55", "Asia/Kolkata"));
+    expect(
+      resolveClockTimeInNight("01:15", startAt, endAt, "Asia/Kolkata"),
+    ).toBe(localDateTimeToEpochMs("2026-12-20", "01:15", "Asia/Kolkata"));
+
+    const segments = [
+      {
+        stage: "light" as const,
+        startAt,
+        endAt: localDateTimeToEpochMs("2026-12-20", "01:40", "Asia/Kolkata"),
+      },
+      {
+        stage: "deep" as const,
+        startAt: localDateTimeToEpochMs("2026-12-20", "01:20", "Asia/Kolkata"),
+        endAt: localDateTimeToEpochMs("2026-12-20", "02:20", "Asia/Kolkata"),
+      },
+      {
+        stage: "awake" as const,
+        startAt: localDateTimeToEpochMs("2026-12-20", "02:20", "Asia/Kolkata"),
+        endAt: localDateTimeToEpochMs("2026-12-20", "02:30", "Asia/Kolkata"),
+      },
+    ];
+    expect(findOverlappingSegmentIndices(segments)).toEqual(new Set([0, 1]));
+    expect(summarizeSegments(segments)).toEqual({
+      deepMin: 60,
+      lightMin: 120,
+      remMin: 0,
+      awakeMin: 10,
+      wakeups: 1,
     });
   });
 });

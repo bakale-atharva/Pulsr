@@ -1,4 +1,5 @@
 import {
+  addDays,
   diffDays,
   localDateFromDate,
   parseLocalDate,
@@ -479,3 +480,86 @@ export function sleepTrainingGuidance(
     message: "Train, but don't go all-out.",
   };
 }
+
+/**
+ * Resolves a local `HH:MM` clock string to an epoch timestamp inside `[nightStartAt, nightEndAt]`
+ * (checking the night's start calendar date and waking calendar date in `timeZone`).
+ */
+export function resolveClockTimeInNight(
+  time: string,
+  nightStartAt: number,
+  nightEndAt: number,
+  timeZone: string,
+): number {
+  const startLocal = epochMsToLocalDateTime(nightStartAt, timeZone).date;
+  const endLocal = epochMsToLocalDateTime(nightEndAt, timeZone).date;
+  const candidates = Array.from(
+    new Set([startLocal, addDays(startLocal, 1), endLocal]),
+  ).map((d) => localDateTimeToEpochMs(d, time, timeZone));
+
+  const inside = candidates.find(
+    (ms) => ms >= nightStartAt && ms <= nightEndAt,
+  );
+  if (inside !== undefined) return inside;
+
+  // Fallback to closest candidate to midpoint so validation can report bounds cleanly.
+  const mid = (nightStartAt + nightEndAt) / 2;
+  return candidates.reduce((best, cur) =>
+    Math.abs(cur - mid) < Math.abs(best - mid) ? cur : best,
+  );
+}
+
+/** Sums segment durations (in whole minutes) per stage and counts awake blocks. */
+export function summarizeSegments(
+  segments: ReadonlyArray<SleepSegmentInput>,
+): {
+  deepMin: number;
+  lightMin: number;
+  remMin: number;
+  awakeMin: number;
+  wakeups: number;
+} {
+  let deepMs = 0;
+  let lightMs = 0;
+  let remMs = 0;
+  let awakeMs = 0;
+  let wakeups = 0;
+
+  for (const seg of segments) {
+    const span = Math.max(0, seg.endAt - seg.startAt);
+    if (seg.stage === "deep") deepMs += span;
+    else if (seg.stage === "light") lightMs += span;
+    else if (seg.stage === "rem") remMs += span;
+    else {
+      awakeMs += span;
+      wakeups += 1;
+    }
+  }
+
+  return {
+    deepMin: Math.round(deepMs / 60_000),
+    lightMin: Math.round(lightMs / 60_000),
+    remMin: Math.round(remMs / 60_000),
+    awakeMin: Math.round(awakeMs / 60_000),
+    wakeups,
+  };
+}
+
+/** Indices of segments that overlap with another segment. */
+export function findOverlappingSegmentIndices(
+  segments: ReadonlyArray<SleepSegmentInput>,
+): Set<number> {
+  const overlapping = new Set<number>();
+  for (let i = 0; i < segments.length; i += 1) {
+    for (let j = i + 1; j < segments.length; j += 1) {
+      const a = segments[i];
+      const b = segments[j];
+      if (a.startAt < b.endAt && b.startAt < a.endAt) {
+        overlapping.add(i);
+        overlapping.add(j);
+      }
+    }
+  }
+  return overlapping;
+}
+

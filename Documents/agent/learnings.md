@@ -14,3 +14,10 @@
 - `planWeek = Math.floor(activeDays / 7) + 1` (week 1 starts at `activeDays = 0`, week 10 starts at `activeDays = 63`, week 16 starts at `activeDays = 105`). Use the same 1-indexed week math for week-off (`deload`) guidance.
 - `formatClockTime(at, timeZone)` in `lib/water.ts` takes `(at, timeZone)` — always pass `profile.timeZone` rather than relying on runtime defaults.
 - Container-query rule check: `grep -rnE '(^|[^@])(sm|md|lg|xl):'` verifies zero viewport breakpoints leaked into `@container/main` pages.
+
+## Sleep & Timezones (Phase 5)
+- Sleep stage typical ranges confirmed against Merck Manual Professional (`https://www.merckmanuals.com/professional/neurologic-disorders/sleep-and-wakefulness-disorders/approach-to-the-patient-with-a-sleep-or-wakefulness-disorder`): N1 (2–5%) + N2 (45–55%) = light 47–60%, N3 deep 13–23%, REM 20–25% of time asleep (excluding awake).
+- Convert local `(YYYY-MM-DD, HH:MM)` in `profile.timeZone` to epoch ms using `Intl.DateTimeFormat` offset iteration (`localDateTimeToEpochMs`), and resolve segment clock strings across midnight by checking `[startLocalDate, startLocalDate + 1, endLocalDate]` (`resolveClockTimeInNight`) so browser OS timezones never skew waking-date assignment.
+- For bedtime regularity across midnight, represent bedtimes as signed minutes from midnight (`hour >= 12 ? total - 1440 : total`, so 23:40 is `-20` and 00:20 is `+20`) before averaging and computing standard deviation.
+- Bklit `<BarChart stacked>` stacks multiple `<Bar>` series cleanly with `lineCap="butt"`, `animate={false}`, and `--chart-1`/`--chart-2`/`--chart-3` tokens paired with a text legend.
+
