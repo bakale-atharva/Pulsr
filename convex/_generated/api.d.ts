@@ -14,6 +14,8 @@ import type * as meals from "../meals.js";
 import type * as nutrition from "../nutrition.js";
 import type * as profiles from "../profiles.js";
 import type * as recipes from "../recipes.js";
+import type * as training from "../training.js";
+import type * as vitals from "../vitals.js";
 import type * as water from "../water.js";
 
 import type {
@@ -29,6 +31,8 @@ declare const fullApi: ApiFromModules<{
   nutrition: typeof nutrition;
   profiles: typeof profiles;
   recipes: typeof recipes;
+  training: typeof training;
+  vitals: typeof vitals;
   water: typeof water;
 }>;
 

@@ -1,11 +1,21 @@
+import { Suspense } from "react";
 import Link from "next/link";
+import { RequireAuth } from "@/components/auth-gate";
 import { Mark } from "@/components/datamatics";
 import { ProfileEditor } from "@/components/profile/profile-editor";
 import { ThemeToggle } from "@/components/theme-toggle";
 
 export default function WelcomePage() {
   return (
-    <main className="@container/main min-h-dvh bg-background">
+    <Suspense
+      fallback={
+        <div className="flex min-h-dvh items-center justify-center bg-background text-foreground">
+          <span className="signal-label">Loading Pulsr</span>
+        </div>
+      }
+    >
+      <RequireAuth>
+        <main className="@container/main min-h-dvh bg-background">
       <div className="flex min-h-dvh flex-col">
         <header className="flex items-center justify-between gap-4 border-b border-rule px-3 py-4 @3xl/main:px-6">
           <Link
@@ -49,5 +59,7 @@ export default function WelcomePage() {
         </div>
       </div>
     </main>
+      </RequireAuth>
+    </Suspense>
   );
 }

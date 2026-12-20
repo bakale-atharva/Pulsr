@@ -1,5 +1,6 @@
 import { Suspense } from "react";
 import { SignUp } from "@clerk/nextjs";
+import { RedirectSignedIn } from "@/components/auth-gate";
 import { AuthFrame, AuthWidgetFallback } from "@/components/auth-frame";
 
 export default function SignUpPage() {
@@ -9,7 +10,9 @@ export default function SignUpPage() {
       description="Private tracker for sleep, calories, water and training. Your entries stay yours."
     >
       <Suspense fallback={<AuthWidgetFallback />}>
-        <SignUp fallbackRedirectUrl="/" signInUrl="/sign-in" />
+        <RedirectSignedIn>
+          <SignUp fallbackRedirectUrl="/" signInUrl="/sign-in" />
+        </RedirectSignedIn>
       </Suspense>
     </AuthFrame>
   );
