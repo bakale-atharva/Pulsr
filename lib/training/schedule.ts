@@ -1,4 +1,8 @@
 import { addDays, diffDays, type LocalDate } from "../dates";
+import {
+  sleepTrainingGuidance,
+  type SleepTrainingNote,
+} from "../health/sleep-reference";
 import { getPlanDay, type PlanDayNumber, type PlanDaySpec } from "./plan";
 
 export type PlanPauseReason = "deload" | "sick" | "travel";
@@ -378,33 +382,4 @@ export function weekOffGuidance(
   return { level: "none", weeksSinceBreak, message: null };
 }
 
-export type SleepTrainingNote = {
-  level: "caution" | "rest";
-  message: string;
-};
-
-const SEVEN_HOURS_MIN = 420;
-
-export function sleepTrainingGuidance(
-  recentNightsDesc: ReadonlyArray<{ date: LocalDate; asleepMin: number }>,
-): SleepTrainingNote | null {
-  if (recentNightsDesc.length === 0) return null;
-  const sorted = [...recentNightsDesc].sort((a, b) =>
-    b.date.localeCompare(a.date),
-  );
-  const latest = sorted[0];
-  if (!latest || latest.asleepMin >= SEVEN_HOURS_MIN) {
-    return null;
-  }
-  const second = sorted[1];
-  if (second && second.asleepMin < SEVEN_HOURS_MIN) {
-    return {
-      level: "rest",
-      message: "Walk or stretch today.",
-    };
-  }
-  return {
-    level: "caution",
-    message: "Train, but don't go all-out.",
-  };
-}
+export { sleepTrainingGuidance, type SleepTrainingNote };
