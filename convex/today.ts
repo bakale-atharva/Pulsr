@@ -174,6 +174,11 @@ export const overview = query({
       args.today,
       pauses,
     );
+    const activePause =
+      pauses.find(
+        (pause) =>
+          args.today >= pause.startDate && args.today <= pause.endDate,
+      ) ?? null;
     const daySpec =
       position.status === "active" ? getPlanDay(position.planDay) : null;
     const todaySessionDoc = todaySessionRows[0] ?? null;
@@ -230,6 +235,7 @@ export const overview = query({
       },
       training: {
         position,
+        activePause,
         daySpec,
         session: todaySessionDoc,
         displayStatus,
