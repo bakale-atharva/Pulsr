@@ -8,6 +8,7 @@
  * @module
  */
 
+import type * as account from "../account.js";
 import type * as lib_auth from "../lib/auth.js";
 import type * as lib_validators from "../lib/validators.js";
 import type * as meals from "../meals.js";
@@ -15,6 +16,7 @@ import type * as nutrition from "../nutrition.js";
 import type * as profiles from "../profiles.js";
 import type * as recipes from "../recipes.js";
 import type * as sleep from "../sleep.js";
+import type * as today from "../today.js";
 import type * as training from "../training.js";
 import type * as vitals from "../vitals.js";
 import type * as water from "../water.js";
@@ -26,6 +28,7 @@ import type {
 } from "convex/server";
 
 declare const fullApi: ApiFromModules<{
+  account: typeof account;
   "lib/auth": typeof lib_auth;
   "lib/validators": typeof lib_validators;
   meals: typeof meals;
@@ -33,6 +36,7 @@ declare const fullApi: ApiFromModules<{
   profiles: typeof profiles;
   recipes: typeof recipes;
   sleep: typeof sleep;
+  today: typeof today;
   training: typeof training;
   vitals: typeof vitals;
   water: typeof water;
