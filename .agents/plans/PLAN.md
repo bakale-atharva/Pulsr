@@ -333,6 +333,7 @@ Follow `docs/design-direction.md` in full. Copy its section 5 tokens into `app/g
 - A tap shows instantly and survives a reload; undo removes the latest entry.
 - The goal shows as met at 8; changing glass size doesn't alter past entries.
 - A 23:59 entry stays on its own local day.
+- A proper chart is incorporated in the app.
 
 ### Phase 3: Calories and recipes · CORE-125
 **Build**
