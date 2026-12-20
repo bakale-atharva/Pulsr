@@ -737,22 +737,20 @@ export function ExerciseRepsChart({
     : firstWithData;
   const activeMeta =
     UNIQUE_EXERCISES.find((e) => e.id === activeId) ?? UNIQUE_EXERCISES[0];
-  const rawPoints = exerciseSeries[activeId] ?? [];
 
-  const points = useMemo(
-    () =>
-      rawPoints.map((pt) => ({
-        date: chartDate(pt.date),
-        dateStr: pt.date,
-        label: formatShortDate(pt.date),
-        bestReps: pt.bestReps,
-        totalReps: pt.totalReps,
-        setsCount: pt.setsCount,
-        maxWeightKg: pt.maxWeightKg,
-        variation: pt.variation,
-      })),
-    [rawPoints],
-  );
+  const points = useMemo(() => {
+    const rawPoints = exerciseSeries[activeId] ?? [];
+    return rawPoints.map((pt) => ({
+      date: chartDate(pt.date),
+      dateStr: pt.date,
+      label: formatShortDate(pt.date),
+      bestReps: pt.bestReps,
+      totalReps: pt.totalReps,
+      setsCount: pt.setsCount,
+      maxWeightKg: pt.maxWeightKg,
+      variation: pt.variation,
+    }));
+  }, [exerciseSeries, activeId]);
 
   const ceiling = repCeilingForType(activeMeta.type);
   const minRange = activeMeta.type === "compound" ? 5 : 8;

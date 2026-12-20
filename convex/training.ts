@@ -186,7 +186,6 @@ export const overview = query({
       sessions: sessions.map((s) => ({ date: s.date, status: s.status })),
     });
 
-    const weekDatesSet = new Set(week.rows.map((r) => r.date));
     const vitalsByDate = new Map(vitals.map((v) => [v.date, v]));
 
     let stepsSum = 0;

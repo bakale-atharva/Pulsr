@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState, type FormEvent } from "react";
+import { useState, type FormEvent } from "react";
 import { useMutation, useQuery } from "convex/react";
 import { api } from "@/convex/_generated/api";
 import { Button } from "@/components/ui/button";
@@ -14,6 +14,14 @@ type VitalsEntryPanelProps = {
   onDateChange?: (nextDate: string) => void;
 };
 
+type VitalsDraft = {
+  date: string;
+  steps?: string;
+  avgHr?: string;
+  weight?: string;
+  bodyFat?: string;
+};
+
 export function VitalsEntryPanel({
   date,
   allowDateChange = false,
@@ -23,34 +31,42 @@ export function VitalsEntryPanel({
   const saveVitals = useMutation(api.vitals.saveDailyVitals);
   const logWeight = useMutation(api.vitals.logBodyWeight);
 
-  const [stepsInput, setStepsInput] = useState("");
-  const [avgHrInput, setAvgHrInput] = useState("");
-  const [weightInput, setWeightInput] = useState("");
-  const [bodyFatInput, setBodyFatInput] = useState("");
+  const [draft, setDraft] = useState<VitalsDraft>({ date });
   const [error, setError] = useState<string | null>(null);
   const [savedNotice, setSavedNotice] = useState<string | null>(null);
   const [saving, setSaving] = useState(false);
 
-  useEffect(() => {
-    if (!dayVitals) return;
-    setStepsInput(
-      dayVitals.vitals?.steps !== undefined ? String(dayVitals.vitals.steps) : "",
-    );
-    setAvgHrInput(
-      dayVitals.vitals?.avgHr !== undefined ? String(dayVitals.vitals.avgHr) : "",
-    );
-    setWeightInput(
-      dayVitals.weight?.kg !== undefined ? String(dayVitals.weight.kg) : "",
-    );
-    setBodyFatInput(
-      dayVitals.weight?.bodyFatPct !== undefined
-        ? String(dayVitals.weight.bodyFatPct)
-        : "",
-    );
-  }, [dayVitals]);
+  const activeDraft = draft.date === date ? draft : { date };
+
+  const stepsInput =
+    activeDraft.steps ??
+    (dayVitals?.vitals?.steps !== undefined
+      ? String(dayVitals.vitals.steps)
+      : "");
+  const avgHrInput =
+    activeDraft.avgHr ??
+    (dayVitals?.vitals?.avgHr !== undefined
+      ? String(dayVitals.vitals.avgHr)
+      : "");
+  const weightInput =
+    activeDraft.weight ??
+    (dayVitals?.weight?.kg !== undefined ? String(dayVitals.weight.kg) : "");
+  const bodyFatInput =
+    activeDraft.bodyFat ??
+    (dayVitals?.weight?.bodyFatPct !== undefined
+      ? String(dayVitals.weight.bodyFatPct)
+      : "");
 
   const savedSteps = dayVitals?.vitals?.steps;
   const stepStatus = classifySteps(savedSteps);
+
+  function updateField(field: keyof Omit<VitalsDraft, "date">, value: string) {
+    setSavedNotice(null);
+    setDraft((prev) => ({
+      ...(prev.date === date ? prev : { date }),
+      [field]: value,
+    }));
+  }
 
   async function handleSubmit(event: FormEvent) {
     event.preventDefault();
@@ -122,6 +138,7 @@ export function VitalsEntryPanel({
         );
       }
       await Promise.all(ops);
+      setDraft({ date });
       setSavedNotice(`Saved for ${formatShortDate(date)}`);
     } catch (err) {
       setError(err instanceof Error ? err.message : "Could not save vitals");
@@ -159,6 +176,7 @@ export function VitalsEntryPanel({
                 value={date}
                 onChange={(e) => {
                   setSavedNotice(null);
+                  setDraft({ date: e.target.value });
                   onDateChange(e.target.value);
                 }}
                 className={`${CONTROL_CLASS} data`}
@@ -179,10 +197,7 @@ export function VitalsEntryPanel({
               inputMode="numeric"
               placeholder="e.g. 8500"
               value={stepsInput}
-              onChange={(e) => {
-                setSavedNotice(null);
-                setStepsInput(e.target.value);
-              }}
+              onChange={(e) => updateField("steps", e.target.value)}
               className={`${CONTROL_CLASS} data`}
             />
           </div>
@@ -200,10 +215,7 @@ export function VitalsEntryPanel({
               inputMode="numeric"
               placeholder="e.g. 68"
               value={avgHrInput}
-              onChange={(e) => {
-                setSavedNotice(null);
-                setAvgHrInput(e.target.value);
-              }}
+              onChange={(e) => updateField("avgHr", e.target.value)}
               className={`${CONTROL_CLASS} data`}
             />
           </div>
@@ -221,10 +233,7 @@ export function VitalsEntryPanel({
               inputMode="decimal"
               placeholder="e.g. 53.7"
               value={weightInput}
-              onChange={(e) => {
-                setSavedNotice(null);
-                setWeightInput(e.target.value);
-              }}
+              onChange={(e) => updateField("weight", e.target.value)}
               className={`${CONTROL_CLASS} data`}
             />
           </div>
@@ -242,10 +251,7 @@ export function VitalsEntryPanel({
               inputMode="decimal"
               placeholder="e.g. 18"
               value={bodyFatInput}
-              onChange={(e) => {
-                setSavedNotice(null);
-                setBodyFatInput(e.target.value);
-              }}
+              onChange={(e) => updateField("bodyFat", e.target.value)}
               className={`${CONTROL_CLASS} data`}
             />
           </div>

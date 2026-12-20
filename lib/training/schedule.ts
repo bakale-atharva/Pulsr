@@ -242,7 +242,7 @@ export function weekDatesForOverview(params: {
   const todayPosition = planPositionForDate(planStartDate, today, pauses);
 
   // Anchor to the start of the active planWeek when possible, otherwise planStartDate or today.
-  let rows: ScheduleRow[] = [];
+  const rows: ScheduleRow[] = [];
 
   if (todayPosition.status === "before-start") {
     for (let i = 0; i < 7; i += 1) {
