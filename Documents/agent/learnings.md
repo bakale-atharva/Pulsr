@@ -21,3 +21,10 @@
 - For bedtime regularity across midnight, represent bedtimes as signed minutes from midnight (`hour >= 12 ? total - 1440 : total`, so 23:40 is `-20` and 00:20 is `+20`) before averaging and computing standard deviation.
 - Bklit `<BarChart stacked>` stacks multiple `<Bar>` series cleanly with `lineCap="butt"`, `animate={false}`, and `--chart-1`/`--chart-2`/`--chart-3` tokens paired with a text legend.
 
+## Today, Shortcuts, Manifest & Finish (Phase 7)
+- `npx convex codegen --typecheck disable` regenerates `convex/_generated/api.d.ts` locally when adding new Convex modules (`convex/today.ts`, `convex/account.ts`) without a running `convex dev` deployment.
+- React Compiler ESLint (`react-hooks/preserve-manual-memoization`) fails if a `useCallback` dependency lists an optional property (`toast?.date`) when the compiler infers the whole object (`toast`). Pass primitive values (like `date`) directly as callback arguments instead.
+- All bars in the Datamatics "P" mark are top-aligned (`y = 0` on the 20×20 grid) in `components/datamatics/mark.tsx`, `app/icon.svg`, `app/apple-icon.png`, and `public/icons/icon-{192,512}.png`.
+- Wrap `Providers` in `<MotionConfig reducedMotion="user">` (`motion/react`) so Motion-backed Bklit chart internals honor `prefers-reduced-motion` alongside the CSS rule in `app/globals.css`.
+- In 2-col -> 4-col `FigureStrip`, use `odd:border-r @3xl/main:border-r @3xl/main:last:border-r-0` so the top-right cell in 2-column container layouts has no extra right border.
+
