@@ -1,4 +1,4 @@
-import type { Metadata } from "next";
+import type { Metadata, Viewport } from "next";
 import { Suspense, type ReactNode } from "react";
 import { Geist, Geist_Mono } from "next/font/google";
 import { Providers } from "@/components/providers";
@@ -20,6 +20,18 @@ export const metadata: Metadata = {
     template: "%s · Pulsr",
   },
   description: "Private health tracker for sleep, calories, water and training.",
+  appleWebApp: {
+    capable: true,
+    statusBarStyle: "black",
+    title: "Pulsr",
+  },
+};
+
+export const viewport: Viewport = {
+  themeColor: [
+    { media: "(prefers-color-scheme: dark)", color: "#000000" },
+    { media: "(prefers-color-scheme: light)", color: "#ffffff" },
+  ],
 };
 
 export default function RootLayout({ children }: { children: ReactNode }) {

@@ -13,19 +13,24 @@ import {
   Flame,
   Menu,
   Moon,
+  Search,
   Settings,
   X,
 } from "lucide-react";
 import { Mark } from "@/components/datamatics";
+import {
+  CommandSystem,
+  CommandsTrigger,
+} from "@/components/shell/command-palette";
 import { ThemeToggle } from "@/components/theme-toggle";
 
 const NAV_ITEMS = [
-  { href: "/", label: "Today", icon: Activity },
-  { href: "/sleep", label: "Sleep", icon: Moon },
-  { href: "/calories", label: "Calories", icon: Flame },
-  { href: "/calories/recipes", label: "Recipes", icon: BookOpen },
-  { href: "/water", label: "Water", icon: Droplet },
-  { href: "/training", label: "Training", icon: Dumbbell },
+  { href: "/", label: "Today", icon: Activity, shortcut: "G T" },
+  { href: "/sleep", label: "Sleep", icon: Moon, shortcut: "G S" },
+  { href: "/calories", label: "Calories", icon: Flame, shortcut: "G C" },
+  { href: "/calories/recipes", label: "Recipes", icon: BookOpen, shortcut: null },
+  { href: "/water", label: "Water", icon: Droplet, shortcut: "G W" },
+  { href: "/training", label: "Training", icon: Dumbbell, shortcut: "G R" },
 ] as const;
 
 function isActivePath(pathname: string, href: string): boolean {
@@ -71,9 +76,11 @@ function SidebarProfile() {
 function SidebarContent({
   showClose = false,
   onNavigate,
+  onOpenPalette,
 }: {
   showClose?: boolean;
   onNavigate?: () => void;
+  onOpenPalette: () => void;
 }) {
   const pathname = usePathname();
 
@@ -94,9 +101,26 @@ function SidebarContent({
         )}
       </div>
 
+      <div className="px-2 pt-3 pb-1">
+        <button
+          type="button"
+          onClick={() => {
+            onNavigate?.();
+            onOpenPalette();
+          }}
+          className="flex h-8 w-full items-center gap-2 rounded-[2px] border border-sidebar-border px-2.5 text-[13px] text-muted-foreground transition-colors hover:border-input hover:text-foreground"
+        >
+          <Search aria-hidden className="size-3.5 shrink-0" />
+          <span>Search</span>
+          <kbd className="data ml-auto text-[11px] opacity-60 pointer-coarse:hidden">
+            ⌘K
+          </kbd>
+        </button>
+      </div>
+
       <nav
         aria-label="Main"
-        className="flex min-h-0 flex-1 flex-col gap-px overflow-y-auto px-2 py-3"
+        className="flex min-h-0 flex-1 flex-col gap-px overflow-y-auto px-2 py-2"
       >
         {NAV_ITEMS.map((item) => {
           const Icon = item.icon;
@@ -118,6 +142,11 @@ function SidebarContent({
                 className={`size-4 shrink-0 ${active ? "" : "text-muted-foreground"}`}
               />
               <span className="truncate">{item.label}</span>
+              {item.shortcut && (
+                <kbd className="data ml-auto text-[11px] opacity-60 pointer-coarse:hidden">
+                  {item.shortcut}
+                </kbd>
+              )}
             </Link>
           );
         })}
@@ -152,11 +181,21 @@ function SidebarContent({
 
 export function AppShell({ children }: { children: ReactNode }) {
   const [sheetOpen, setSheetOpen] = useState(false);
+  const [paletteOpen, setPaletteOpen] = useState(false);
+  const [shortcutsOpen, setShortcutsOpen] = useState(false);
+  const [chordActive, setChordActive] = useState(false);
 
   return (
     <div className="flex h-dvh w-full overflow-hidden">
+      <a
+        href="#main-content"
+        className="sr-only focus:not-sr-only focus:fixed focus:top-2 focus:left-2 focus:z-50 focus:rounded-[2px] focus:bg-foreground focus:px-3 focus:py-2 focus:text-sm focus:font-medium focus:text-background"
+      >
+        Skip to content
+      </a>
+
       <aside className="hidden h-dvh w-60 shrink-0 flex-col border-r border-rule bg-sidebar md:flex">
-        <SidebarContent />
+        <SidebarContent onOpenPalette={() => setPaletteOpen(true)} />
       </aside>
 
       <div className="@container/main flex min-w-0 flex-1 flex-col overflow-hidden">
@@ -179,6 +218,7 @@ export function AppShell({ children }: { children: ReactNode }) {
                   <SidebarContent
                     showClose
                     onNavigate={() => setSheetOpen(false)}
+                    onOpenPalette={() => setPaletteOpen(true)}
                   />
                 </Dialog.Popup>
               </Dialog.Portal>
@@ -193,13 +233,29 @@ export function AppShell({ children }: { children: ReactNode }) {
             </span>
           </div>
 
-          <ThemeToggle />
+          <div className="flex shrink-0 items-center gap-2">
+            <ThemeToggle />
+            <CommandsTrigger
+              chordActive={chordActive}
+              onClick={() => setPaletteOpen(true)}
+            />
+          </div>
         </header>
 
         <div className="min-h-0 flex-1 overflow-y-auto">
-          <main className="min-w-0">{children}</main>
+          <main id="main-content" className="min-w-0">
+            {children}
+          </main>
         </div>
       </div>
+
+      <CommandSystem
+        paletteOpen={paletteOpen}
+        onPaletteOpenChange={setPaletteOpen}
+        shortcutsOpen={shortcutsOpen}
+        onShortcutsOpenChange={setShortcutsOpen}
+        onChordChange={setChordActive}
+      />
     </div>
   );
 }

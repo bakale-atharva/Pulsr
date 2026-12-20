@@ -19,8 +19,8 @@ export function FigureStrip({
           <div
             key={`${fact.label}-${index}`}
             className={cn(
-              "border-b border-r border-rule px-3 py-4 last:border-r-0 @xl/main:px-6",
-              "[&:nth-last-child(-n+2)]:border-b-0 @3xl/main:border-b-0",
+              "border-b border-rule px-3 py-4 odd:border-r @xl/main:px-6",
+              "[&:nth-last-child(-n+2)]:border-b-0 @3xl/main:border-b-0 @3xl/main:border-r @3xl/main:last:border-r-0",
               facts.length % 2 === 1 && "last:border-b-0",
             )}
           >
