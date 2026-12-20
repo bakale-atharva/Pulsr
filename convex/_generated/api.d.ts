@@ -10,7 +10,10 @@
 
 import type * as lib_auth from "../lib/auth.js";
 import type * as lib_validators from "../lib/validators.js";
+import type * as meals from "../meals.js";
+import type * as nutrition from "../nutrition.js";
 import type * as profiles from "../profiles.js";
+import type * as recipes from "../recipes.js";
 import type * as water from "../water.js";
 
 import type {
@@ -22,7 +25,10 @@ import type {
 declare const fullApi: ApiFromModules<{
   "lib/auth": typeof lib_auth;
   "lib/validators": typeof lib_validators;
+  meals: typeof meals;
+  nutrition: typeof nutrition;
   profiles: typeof profiles;
+  recipes: typeof recipes;
   water: typeof water;
 }>;
 
