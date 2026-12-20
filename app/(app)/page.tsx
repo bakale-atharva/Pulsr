@@ -4,7 +4,9 @@ import { useEffect } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useQuery } from "convex/react";
+import { AlertTriangle } from "lucide-react";
 import { api } from "@/convex/_generated/api";
+import type { Doc } from "@/convex/_generated/dataModel";
 import {
   EmptyState,
   FigureStrip,
@@ -79,7 +81,12 @@ export default function TodayPage() {
     );
   }
 
+  return <TodayBoard profile={profile} />;
+}
+
+function TodayBoard({ profile }: { profile: Doc<"profiles"> }) {
   const today = todayIn(profile.timeZone);
+  const sleepNote = useQuery(api.sleep.shortSleepGuidance, { date: today });
   const age = ageOn(profile.birthDate, today);
   const planDay = diffDays(profile.planStartDate, today) + 1;
   const energy = calculateEnergyTargets({
@@ -118,6 +125,20 @@ export default function TodayPage() {
       <div className="mt-8">
         <FigureStrip facts={facts} />
       </div>
+
+      {sleepNote && (
+        <div className="px-3 pt-6 @3xl/main:px-6">
+          <div className="flex items-start gap-3 border border-rule px-4 py-3 text-[13.5px]">
+            <AlertTriangle className="mt-0.5 size-4 shrink-0" aria-hidden />
+            <div>
+              <span className="signal-label mr-2 text-foreground">
+                Short sleep
+              </span>
+              <span>{sleepNote.message}</span>
+            </div>
+          </div>
+        </div>
+      )}
 
       <section className="px-3 pt-8 @3xl/main:px-6">
         <div className="mb-4 flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
