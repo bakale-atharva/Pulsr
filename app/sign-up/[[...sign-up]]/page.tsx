@@ -1,12 +1,16 @@
-import { SignUp } from "@clerk/nextjs";
 import { Suspense } from "react";
+import { SignUp } from "@clerk/nextjs";
+import { AuthFrame, AuthWidgetFallback } from "@/components/auth-frame";
 
 export default function SignUpPage() {
   return (
-    <main className="flex flex-1 items-center justify-center px-3 py-12">
-      <Suspense>
-        <SignUp />
+    <AuthFrame
+      title="Create your account"
+      description="Private tracker for sleep, calories, water and training. Your entries stay yours."
+    >
+      <Suspense fallback={<AuthWidgetFallback />}>
+        <SignUp fallbackRedirectUrl="/" signInUrl="/sign-in" />
       </Suspense>
-    </main>
+    </AuthFrame>
   );
 }

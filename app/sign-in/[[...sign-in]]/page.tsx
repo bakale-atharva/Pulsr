@@ -1,12 +1,16 @@
-import { SignIn } from "@clerk/nextjs";
 import { Suspense } from "react";
+import { SignIn } from "@clerk/nextjs";
+import { AuthFrame, AuthWidgetFallback } from "@/components/auth-frame";
 
 export default function SignInPage() {
   return (
-    <main className="flex flex-1 items-center justify-center px-3 py-12">
-      <Suspense>
-        <SignIn />
+    <AuthFrame
+      title="Sign in to Pulsr"
+      description="Private tracker for sleep, calories, water and training."
+    >
+      <Suspense fallback={<AuthWidgetFallback />}>
+        <SignIn fallbackRedirectUrl="/" signUpUrl="/sign-up" />
       </Suspense>
-    </main>
+    </AuthFrame>
   );
 }
