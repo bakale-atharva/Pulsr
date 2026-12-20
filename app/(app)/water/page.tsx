@@ -6,7 +6,7 @@ import { useRouter } from "next/navigation";
 import { useMutation, useQuery } from "convex/react";
 import { api } from "@/convex/_generated/api";
 import type { OptimisticLocalStore } from "convex/browser";
-import { addDays, todayIn } from "@/lib/dates";
+import { todayIn } from "@/lib/dates";
 import {
   entryIndexForGlass,
   filledGlasses,
@@ -20,7 +20,8 @@ import {
   PageHeader,
   type FigureFact,
 } from "@/components/datamatics";
-import { HeatmapFigure, type HeatmapRow } from "@/components/charts/heatmap";
+import { WaterHeatmap } from "@/components/water/water-heatmap";
+import { historyStart, WATER_HISTORY_WEEKS } from "@/lib/water-history";
 import type { Doc } from "@/convex/_generated/dataModel";
 
 type ProfileDoc = {
@@ -114,7 +115,7 @@ function WaterBoard({ profile }: { profile: ProfileDoc }) {
   const today = todayIn(profile.timeZone);
   const day = useQuery(api.water.day, { date: today });
   const rangeArgs = {
-    startDate: addDays(today, -27),
+    startDate: historyStart(today, WATER_HISTORY_WEEKS),
     endDate: today,
   };
   const range = useQuery(api.water.range, rangeArgs);
@@ -170,11 +171,6 @@ function WaterBoard({ profile }: { profile: ProfileDoc }) {
   }
 
   const dayEntries: WaterEntryDoc[] = day;
-  const rangeRows: HeatmapRow[] = range.map((row) => ({
-    date: row.date,
-    totalMl: row.totalMl,
-    count: row.count,
-  }));
 
   const totalMl = totalMlOf(dayEntries);
   const glasses = filledGlasses(dayEntries, profile.glassMl, profile.waterMax);
@@ -290,7 +286,7 @@ function WaterBoard({ profile }: { profile: ProfileDoc }) {
         <h2 className="mb-4 text-[17px] leading-6 font-semibold tracking-[-0.02em]">
           Water consistency
         </h2>
-        <HeatmapFigure rows={rangeRows} />
+        <WaterHeatmap days={range} goalMl={goalMl} />
       </section>
     </div>
   );

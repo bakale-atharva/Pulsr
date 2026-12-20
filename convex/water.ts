@@ -151,15 +151,26 @@ export const range = query({
       throw new ConvexError("Range is too long");
     }
     const userId = await requireUser(ctx);
-    const rows = [];
-    for (const date of eachDate(args.startDate, args.endDate)) {
-      const entries = await entriesForDay(ctx, userId, date);
-      rows.push({
+    const rows = new Map(
+      eachDate(args.startDate, args.endDate).map((date) => [
         date,
-        totalMl: entries.reduce((sum, entry) => sum + entry.ml, 0),
-        count: entries.length,
-      });
+        { date, totalMl: 0, count: 0 },
+      ]),
+    );
+    const entries = ctx.db
+      .query("waterEntries")
+      .withIndex("by_user_date", (q) =>
+        q
+          .eq("userId", userId)
+          .gte("date", args.startDate)
+          .lte("date", args.endDate),
+      );
+    for await (const entry of entries) {
+      const row = rows.get(entry.date);
+      if (!row) continue;
+      row.totalMl += entry.ml;
+      row.count += 1;
     }
-    return rows;
+    return [...rows.values()];
   },
 });
