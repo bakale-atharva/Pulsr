@@ -10,6 +10,7 @@
 - Keep `Date.now()` helpers at module scope if an inline handler triggers `react-hooks/purity`.
 
 ## Training Schedule & Shared Helpers
+- `convex/tsconfig.json` does not define `@/*` path aliases. Any `lib/` module imported by `convex/` functions (such as `lib/health/heart-rate.ts` importing `../dates`) must use relative imports rather than `@/lib/...`. Always run `npx tsc -p convex/tsconfig.json` in addition to `npx tsc --noEmit` / `npm run build`.
 - `planWeek = Math.floor(activeDays / 7) + 1` (week 1 starts at `activeDays = 0`, week 10 starts at `activeDays = 63`, week 16 starts at `activeDays = 105`). Use the same 1-indexed week math for week-off (`deload`) guidance.
 - `formatClockTime(at, timeZone)` in `lib/water.ts` takes `(at, timeZone)` — always pass `profile.timeZone` rather than relying on runtime defaults.
 - Container-query rule check: `grep -rnE '(^|[^@])(sm|md|lg|xl):'` verifies zero viewport breakpoints leaked into `@container/main` pages.

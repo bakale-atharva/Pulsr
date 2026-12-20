@@ -1,4 +1,4 @@
-import { parseLocalDate } from "@/lib/dates";
+import { parseLocalDate } from "../dates";
 
 export type HrFormula = "men" | "women";
 
