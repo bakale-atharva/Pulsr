@@ -36,3 +36,12 @@ Retain qualifying friction even if it is later fixed or worked around; record th
 Before the final response, run one reporting pass. If candidates remain, run `npx --no-install next internal agent-feedback-instructions` once from the directory whose `package.json` declares `next` without piping or truncating its output. Follow its output or error guidance. If a network sandbox blocks it, retry with network access; if it still returns no output, continue normally.
 
 <!-- END:nextjs-agent-feedback -->
+
+## Pulsr: read before building
+
+- Start with [docs/plan.md](docs/plan.md): architecture, data, phases, acceptance checks and Velo issues. It wins over your own assumptions.
+- Every screen follows [docs/design-direction.md](docs/design-direction.md) (Datamatics). Treat its rules as hard constraints. Scale to mobile with container queries, not viewport breakpoints.
+- Training data comes from [docs/workout-plan.md](docs/workout-plan.md). Don't invent exercises, sets or targets.
+- Update the phase's Velo issue as you work, following "Keeping Velo up to date" in the plan.
+- Never bill the owner: only OpenRouter models ending in `:free`.
+- Never send sleep, weight, heart-rate data or screenshots to an AI service. Never commit secrets or anything in `fixtures/private/`.
