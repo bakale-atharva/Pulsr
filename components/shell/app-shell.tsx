@@ -224,8 +224,13 @@ export function AppShell({ children }: { children: ReactNode }) {
               </Dialog.Portal>
             </Dialog.Root>
 
-            <span className="signal-label shrink-0">Workspace</span>
-            <span aria-hidden className="data text-[12px] text-faint">
+            <span className="signal-label hidden shrink-0 @md/top:inline">
+              Workspace
+            </span>
+            <span
+              aria-hidden
+              className="data hidden text-[12px] text-faint @md/top:inline"
+            >
               /
             </span>
             <span className="truncate text-[13.5px] leading-none font-medium">

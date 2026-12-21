@@ -422,7 +422,7 @@ function SleepBoard({ profile }: { profile: Doc<"profiles"> }) {
         ) : (
           <div className={TABLE}>
             <div
-              className={`${TABLE_HEAD} grid grid-cols-[110px_minmax(0,1fr)_auto] gap-3 @xl/main:grid-cols-[120px_115px_95px_minmax(0,1fr)_80px_auto] @xl/main:gap-4`}
+              className={`${TABLE_HEAD} grid grid-cols-[minmax(110px,auto)_minmax(0,1fr)_auto] gap-3 @xl/main:grid-cols-[120px_115px_95px_minmax(0,1fr)_80px_auto] @xl/main:gap-4`}
             >
               <span>Waking date</span>
               <span className="hidden @xl/main:block">Window</span>
@@ -448,7 +448,7 @@ function SleepBoard({ profile }: { profile: Doc<"profiles"> }) {
                 <div
                   key={row._id}
                   onClick={() => setSelectedDate(row.date)}
-                  className={`${TABLE_ROW} grid min-h-11 cursor-pointer grid-cols-[110px_minmax(0,1fr)_auto] gap-3 py-2 @xl/main:min-h-10 @xl/main:grid-cols-[120px_115px_95px_minmax(0,1fr)_80px_auto] @xl/main:gap-4 ${
+                  className={`${TABLE_ROW} grid min-h-11 cursor-pointer grid-cols-[minmax(110px,auto)_minmax(0,1fr)_auto] gap-3 py-2 @xl/main:min-h-10 @xl/main:grid-cols-[120px_115px_95px_minmax(0,1fr)_80px_auto] @xl/main:gap-4 ${
                     isSelected ? "bg-tile" : ""
                   }`}
                 >

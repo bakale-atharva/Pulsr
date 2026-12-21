@@ -425,14 +425,14 @@ function TrainingBoard({ profile }: { profile: Doc<"profiles"> }) {
 
         <div className={TABLE}>
           <div
-            className={`${TABLE_HEAD} grid grid-cols-[88px_56px_minmax(0,1fr)_auto] gap-3 @xl/main:grid-cols-[110px_56px_48px_minmax(0,1fr)_96px_auto] @xl/main:gap-4`}
+            className={`${TABLE_HEAD} grid grid-cols-[80px_54px_minmax(0,1fr)] gap-3 @xl/main:grid-cols-[110px_56px_48px_minmax(0,1fr)_96px_auto] @xl/main:gap-4`}
           >
             <span>Date</span>
             <span>State</span>
             <span className="hidden @xl/main:block">Day</span>
             <span>Session</span>
             <span className="hidden @xl/main:block">Mobility</span>
-            <span className="text-right">Status</span>
+            <span className="hidden text-right @xl/main:block">Status</span>
           </div>
 
           {overview.rows.map((row) => {
@@ -447,7 +447,7 @@ function TrainingBoard({ profile }: { profile: Doc<"profiles"> }) {
                 key={row.date}
                 href={`/training/${row.date}`}
                 data-row
-                className={`${TABLE_ROW} grid min-h-11 grid-cols-[88px_56px_minmax(0,1fr)_auto] gap-3 py-2 @xl/main:min-h-10 @xl/main:grid-cols-[110px_56px_48px_minmax(0,1fr)_96px_auto] @xl/main:gap-4`}
+                className={`${TABLE_ROW} grid min-h-11 grid-cols-[80px_54px_minmax(0,1fr)] gap-3 py-2 @xl/main:min-h-10 @xl/main:grid-cols-[110px_56px_48px_minmax(0,1fr)_96px_auto] @xl/main:gap-4`}
               >
                 <span className={`data text-[12px] ${row.isToday ? "font-medium" : ROW_MUTED}`}>
                   {weekdayShort(row.date)} {formatShortDate(row.date)}
@@ -459,29 +459,34 @@ function TrainingBoard({ profile }: { profile: Doc<"profiles"> }) {
                   {row.planDay !== null ? `D${row.planDay}` : "—"}
                 </span>
 
-                <span className="flex min-w-0 items-center gap-2">
-                  <span
-                    className={`truncate text-[14px] ${
-                      row.displayStatus === "done" ||
-                      row.displayStatus === "missed"
-                        ? ROW_MUTED
-                        : ""
-                    }`}
-                  >
-                    {label}
-                  </span>
-                  {row.isToday && (
-                    <span className="inverted data shrink-0 px-1.5 py-0.5 text-[10px] font-medium">
-                      TODAY
+                <span className="min-w-0">
+                  <span className="flex min-w-0 items-center gap-2">
+                    <span
+                      className={`truncate text-[14px] ${
+                        row.displayStatus === "done" ||
+                        row.displayStatus === "missed"
+                          ? ROW_MUTED
+                          : ""
+                      }`}
+                    >
+                      {label}
                     </span>
-                  )}
+                    {row.isToday && (
+                      <span className="inverted data shrink-0 px-1.5 py-0.5 text-[10px] font-medium">
+                        TODAY
+                      </span>
+                    )}
+                  </span>
+                  <span className={`data mt-0.5 block text-[10px] @xl/main:hidden ${ROW_MUTED}`}>
+                    {STATUS_LABEL[row.displayStatus]}
+                  </span>
                 </span>
 
                 <span className={`data hidden text-[11px] @xl/main:block ${ROW_MUTED}`}>
                   {row.spec?.mobility ? "MOBILITY" : "—"}
                 </span>
 
-                <span className={`data text-right text-[11px] ${ROW_MUTED}`}>
+                <span className={`data hidden text-right text-[11px] @xl/main:block ${ROW_MUTED}`}>
                   {STATUS_LABEL[row.displayStatus]}
                 </span>
               </Link>

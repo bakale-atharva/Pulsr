@@ -651,7 +651,7 @@ function QuickSleep({ today, timeZone, todayNight }: QuickSleepProps) {
           </div>
         </div>
 
-        <div className="grid grid-cols-3 gap-2 @xl/quick:grid-cols-5">
+        <div className="grid grid-cols-2 gap-3 @xl/quick:grid-cols-5">
           <div>
             <label htmlFor="quick-sleep-deep" className="signal-label mb-1.5 block">
               Deep
@@ -867,7 +867,7 @@ function QuickSteps({ today, todayVitals, todayWeight }: QuickStepsProps) {
       </p>
 
       <form onSubmit={handleSubmit} className="mt-4 space-y-3">
-        <div className="grid grid-cols-3 gap-3">
+        <div className="grid grid-cols-2 gap-3 @xl/quick:grid-cols-3">
           <div>
             <label htmlFor="quick-vitals-steps" className="signal-label mb-1.5 block">
               Steps
@@ -899,7 +899,7 @@ function QuickSteps({ today, todayVitals, todayWeight }: QuickStepsProps) {
               className={`${CONTROL_CLASS} data`}
             />
           </div>
-          <div>
+          <div className="col-span-2 @xl/quick:col-span-1">
             <label htmlFor="quick-vitals-weight" className="signal-label mb-1.5 block">
               Weight (kg)
             </label>

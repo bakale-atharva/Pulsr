@@ -43,7 +43,7 @@ export function TickBar({
         ))}
       </div>
       {readout && (
-        <span className="data w-24 text-right text-[11px] opacity-70">
+        <span className="data min-w-16 shrink-0 whitespace-nowrap text-right text-[11px] opacity-70">
           {readout}
         </span>
       )}

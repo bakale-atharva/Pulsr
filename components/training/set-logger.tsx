@@ -239,9 +239,9 @@ function ExerciseCard({
           {logs.map((entry) => (
             <div
               key={entry._id}
-              className="flex min-h-11 flex-wrap items-center justify-between gap-2 border-b border-border px-3 py-2 last:border-b-0 @xl/set:px-4"
+              className="flex min-h-11 flex-col gap-2 border-b border-border px-3 py-2.5 last:border-b-0 @xl/set:flex-row @xl/set:items-center @xl/set:justify-between @xl/set:px-4"
             >
-              <div className="min-w-0 flex-1">
+              <div className="min-w-0 @xl/set:flex-1">
                 <div className="flex flex-wrap items-center gap-2">
                   <span className="data text-[12px] font-medium">
                     {entry.warmup ? `W${entry.setNo}` : `S${entry.setNo}`}
@@ -267,7 +267,7 @@ function ExerciseCard({
                 </div>
               </div>
 
-              <div className="flex items-center gap-3">
+              <div className="flex items-center justify-between gap-3 @xl/set:justify-end">
                 <span className="data text-[13px] whitespace-nowrap">
                   {entry.weightKg !== undefined ? `${entry.weightKg} kg · ` : ""}
                   {entry.reps} reps
