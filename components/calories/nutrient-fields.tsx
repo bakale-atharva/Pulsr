@@ -11,8 +11,10 @@ import {
 
 export type NutrientFormValues = Record<NutrientKey, string>;
 
-export const CONTROL_CLASS =
-  "h-9 w-full rounded-[2px] border border-input bg-popover px-3 text-[14px] text-foreground shadow-none placeholder:text-muted-foreground focus:border-ring focus:outline-none aria-invalid:border-destructive dark:bg-input/30";
+export const CONTROL_BASE =
+  "h-9 rounded-[2px] border border-input bg-popover px-3 text-[14px] text-foreground shadow-none placeholder:text-muted-foreground focus:border-ring focus:outline-none aria-invalid:border-destructive dark:bg-input/30";
+
+export const CONTROL_CLASS = `${CONTROL_BASE} w-full`;
 
 export function emptyNutrientFormValues(): NutrientFormValues {
   return {

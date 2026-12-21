@@ -15,7 +15,7 @@ import {
   scaleNutrients,
   sumIngredientNutrients,
 } from "@/lib/nutrients";
-import { CONTROL_CLASS, NutrientTable } from "./nutrient-fields";
+import { CONTROL_BASE, CONTROL_CLASS, NutrientTable } from "./nutrient-fields";
 import { FoodPicker, FoodSourceTag } from "./food-picker";
 
 type DraftIngredient = {
@@ -23,6 +23,7 @@ type DraftIngredient = {
   foodId: Id<"foods">;
   label: string;
   grams: number;
+  gramsInput: string;
   food: Doc<"foods">;
 };
 
@@ -30,6 +31,7 @@ type ParsedRow = {
   key: string;
   label: string;
   grams: number;
+  gramsInput: string;
   confirmed: boolean;
   resolving: boolean;
   candidates: Array<{
@@ -62,6 +64,7 @@ export function RecipeBuilder({ recipe }: { recipe: EnrichedRecipe }) {
         foodId: item.foodId,
         label: item.label,
         grams: item.grams,
+        gramsInput: String(item.grams),
         food: item.food,
       })),
   );
@@ -148,6 +151,7 @@ export function RecipeBuilder({ recipe }: { recipe: EnrichedRecipe }) {
         key: `${Date.now()}-${idx}`,
         label: item.label,
         grams: item.grams,
+        gramsInput: String(item.grams),
         confirmed: false,
         resolving: true,
         candidates: [],
@@ -202,6 +206,7 @@ export function RecipeBuilder({ recipe }: { recipe: EnrichedRecipe }) {
         foodId: result.food._id,
         label: row.label,
         grams: row.grams,
+        gramsInput: String(row.grams),
         food: result.food,
       },
     ]);
@@ -235,6 +240,7 @@ export function RecipeBuilder({ recipe }: { recipe: EnrichedRecipe }) {
         foodId: result.food._id,
         label: row.label,
         grams: row.grams,
+        gramsInput: String(row.grams),
         food: result.food,
       },
     ]);
@@ -255,6 +261,7 @@ export function RecipeBuilder({ recipe }: { recipe: EnrichedRecipe }) {
         foodId: food._id,
         label: food.name,
         grams: validGrams,
+        gramsInput: String(validGrams),
         food,
       },
     ]);
@@ -424,7 +431,7 @@ export function RecipeBuilder({ recipe }: { recipe: EnrichedRecipe }) {
                         key={row.key}
                         className="border-t border-border pt-3 first:border-t-0 first:pt-0"
                       >
-                        <div className="flex flex-wrap items-center justify-between gap-2">
+                        <div className="flex flex-col gap-2 @xl/main:flex-row @xl/main:items-center @xl/main:justify-between">
                           <span className="text-[14px] font-medium">
                             {row.label}
                           </span>
@@ -434,18 +441,26 @@ export function RecipeBuilder({ recipe }: { recipe: EnrichedRecipe }) {
                               min={1}
                               step="any"
                               aria-label={`Grams for ${row.label}`}
-                              value={row.grams}
+                              value={row.gramsInput}
                               onChange={(event) => {
-                                const next = Number(event.target.value);
+                                const raw = event.target.value;
+                                const next = Number(raw);
                                 setParsedRows((prev) =>
                                   prev.map((r) =>
                                     r.key === row.key
-                                      ? { ...r, grams: Number.isFinite(next) ? next : r.grams }
+                                      ? {
+                                          ...r,
+                                          gramsInput: raw,
+                                          grams:
+                                            raw.trim() && Number.isFinite(next)
+                                              ? next
+                                              : r.grams,
+                                        }
                                       : r,
                                   ),
                                 );
                               }}
-                              className={`${CONTROL_CLASS} data w-24`}
+                              className={`${CONTROL_BASE} data w-24`}
                             />
                             <span className="data text-[12px] text-muted-foreground">
                               G
@@ -473,9 +488,9 @@ export function RecipeBuilder({ recipe }: { recipe: EnrichedRecipe }) {
                                 {row.candidates.map((cand) => (
                                   <div
                                     key={cand.fdcId}
-                                    className="flex flex-wrap items-center justify-between gap-2 border border-border px-2.5 py-1.5"
+                                    className="flex flex-col gap-2 border border-border px-2.5 py-2 @xl/main:flex-row @xl/main:items-center @xl/main:justify-between"
                                   >
-                                    <div className="min-w-0 flex-1">
+                                    <div className="min-w-0 @xl/main:flex-1">
                                       <p className="truncate text-[13px]">
                                         {cand.name}
                                       </p>
@@ -488,6 +503,7 @@ export function RecipeBuilder({ recipe }: { recipe: EnrichedRecipe }) {
                                       type="button"
                                       size="xs"
                                       variant="outline"
+                                      className="shrink-0 self-start @xl/main:self-auto"
                                       onClick={() =>
                                         confirmParsedCandidate(row.key, cand.fdcId)
                                       }
@@ -548,7 +564,7 @@ export function RecipeBuilder({ recipe }: { recipe: EnrichedRecipe }) {
                       step="any"
                       value={addGrams}
                       onChange={(event) => setAddGrams(event.target.value)}
-                      className={`${CONTROL_CLASS} data w-24`}
+                      className={`${CONTROL_BASE} data w-24`}
                     />
                   </div>
                 </div>
@@ -590,9 +606,9 @@ export function RecipeBuilder({ recipe }: { recipe: EnrichedRecipe }) {
                     return (
                       <div
                         key={item.key}
-                        className="flex flex-wrap items-center justify-between gap-3 border-b border-border py-3"
+                        className="flex flex-col gap-3 border-b border-border py-3 @xl/main:flex-row @xl/main:items-center @xl/main:justify-between"
                       >
-                        <div className="min-w-0 flex-1">
+                        <div className="min-w-0 @xl/main:flex-1">
                           <div className="flex flex-wrap items-center gap-2">
                             <span className="truncate text-[14px] font-medium">
                               {item.label}
@@ -611,31 +627,38 @@ export function RecipeBuilder({ recipe }: { recipe: EnrichedRecipe }) {
                             {formatNutrientAmount(scaled.fat, "g")}
                           </p>
                         </div>
-                        <div className="flex items-center gap-2">
-                          <input
-                            type="number"
-                            min={1}
-                            step="any"
-                            aria-label={`Grams for ${item.label}`}
-                            value={item.grams}
-                            onChange={(event) => {
-                              const next = Number(event.target.value);
-                              setIngredients((prev) =>
-                                prev.map((entry) =>
-                                  entry.key === item.key
-                                    ? {
-                                        ...entry,
-                                        grams: Number.isFinite(next) ? next : 0,
-                                      }
-                                    : entry,
-                                ),
-                              );
-                            }}
-                            className={`${CONTROL_CLASS} data w-24`}
-                          />
-                          <span className="data text-[12px] text-muted-foreground">
-                            G
-                          </span>
+                        <div className="flex items-center justify-between gap-2 @xl/main:justify-end">
+                          <div className="flex items-center gap-2">
+                            <input
+                              type="number"
+                              min={1}
+                              step="any"
+                              aria-label={`Grams for ${item.label}`}
+                              value={item.gramsInput}
+                              onChange={(event) => {
+                                const raw = event.target.value;
+                                const next = Number(raw);
+                                setIngredients((prev) =>
+                                  prev.map((entry) =>
+                                    entry.key === item.key
+                                      ? {
+                                          ...entry,
+                                          gramsInput: raw,
+                                          grams:
+                                            raw.trim() && Number.isFinite(next)
+                                              ? next
+                                              : 0,
+                                        }
+                                      : entry,
+                                  ),
+                                );
+                              }}
+                              className={`${CONTROL_BASE} data w-24`}
+                            />
+                            <span className="data text-[12px] text-muted-foreground">
+                              G
+                            </span>
+                          </div>
                           <Button
                             type="button"
                             size="sm"

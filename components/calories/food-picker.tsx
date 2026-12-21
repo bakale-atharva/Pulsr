@@ -11,6 +11,7 @@ import {
   type NutrientKey,
 } from "@/lib/nutrients";
 import {
+  CONTROL_BASE,
   CONTROL_CLASS,
   NutrientFields,
   emptyNutrientFormValues,
@@ -213,17 +214,20 @@ export function FoodPicker({
 
       {tab !== "manual" && (
         <div className="mt-4">
-          <form onSubmit={handleUsdaSearch} className="flex flex-wrap gap-2">
+          <form
+            onSubmit={handleUsdaSearch}
+            className="flex flex-col gap-2 @xl/main:flex-row"
+          >
             <input
               type="text"
               value={queryText}
               onChange={(event) => setQueryText(event.target.value)}
               placeholder="Search food name (e.g. chicken breast, rolled oats)"
               aria-label="Food search"
-              className={`${CONTROL_CLASS} min-w-0 flex-1`}
+              className={`${CONTROL_BASE} w-full min-w-0 @xl/main:flex-1`}
             />
             {tab === "usda" && (
-              <>
+              <div className="flex flex-wrap gap-2">
                 <Button
                   type="submit"
                   variant="outline"
@@ -239,7 +243,7 @@ export function FoodPicker({
                 >
                   {estimating ? "Estimating..." : "Estimate AI"}
                 </Button>
-              </>
+              </div>
             )}
           </form>
           <p className="mt-2 text-[12px] leading-5 text-muted-foreground">
@@ -257,9 +261,9 @@ export function FoodPicker({
                 return (
                   <div
                     key={item.fdcId}
-                    className="flex flex-wrap items-center justify-between gap-3 border-b border-border py-2.5"
+                    className="flex flex-col gap-2.5 border-b border-border py-3 @xl/main:flex-row @xl/main:items-center @xl/main:justify-between"
                   >
-                    <div className="min-w-0 flex-1">
+                    <div className="min-w-0 @xl/main:flex-1">
                       <p className="truncate text-[14px] leading-5 font-medium">
                         {item.name}
                       </p>
@@ -286,6 +290,7 @@ export function FoodPicker({
                       type="button"
                       size="sm"
                       variant="outline"
+                      className="shrink-0 self-start @xl/main:self-auto"
                       disabled={importingId === item.fdcId}
                       onClick={() => handlePickUsda(item.fdcId)}
                     >
@@ -329,9 +334,9 @@ export function FoodPicker({
                 return (
                   <div
                     key={food._id}
-                    className="flex flex-wrap items-center justify-between gap-3 border-b border-border py-2.5"
+                    className="flex flex-col gap-2.5 border-b border-border py-3 @xl/main:flex-row @xl/main:items-center @xl/main:justify-between"
                   >
-                    <div className="min-w-0 flex-1">
+                    <div className="min-w-0 @xl/main:flex-1">
                       <div className="flex flex-wrap items-center gap-2">
                         <p className="truncate text-[14px] leading-5 font-medium">
                           {food.name}
@@ -354,6 +359,7 @@ export function FoodPicker({
                       type="button"
                       size="sm"
                       variant="outline"
+                      className="shrink-0 self-start @xl/main:self-auto"
                       onClick={() => onSelect(food)}
                     >
                       {submitLabel}

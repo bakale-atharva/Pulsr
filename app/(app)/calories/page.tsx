@@ -17,6 +17,7 @@ import { Button } from "@/components/ui/button";
 import { CalorieChart } from "@/components/calories/calorie-chart";
 import { FoodPicker, FoodSourceTag } from "@/components/calories/food-picker";
 import {
+  CONTROL_BASE,
   CONTROL_CLASS,
   NutrientFields,
   emptyNutrientFormValues,
@@ -553,9 +554,9 @@ function CaloriesBoard({ profile }: { profile: Doc<"profiles"> }) {
             {pickedFood && (
               <form
                 onSubmit={handleLogFood}
-                className="flex flex-wrap items-end justify-between gap-4 border border-foreground p-4"
+                className="flex flex-col gap-4 border border-foreground p-4 @xl/main:flex-row @xl/main:items-end @xl/main:justify-between"
               >
-                <div className="min-w-0 flex-1">
+                <div className="min-w-0 @xl/main:flex-1">
                   <div className="flex flex-wrap items-center gap-2">
                     <span className="signal-label text-foreground">Selected</span>
                     <FoodSourceTag source={pickedFood.source} />
@@ -568,7 +569,7 @@ function CaloriesBoard({ profile }: { profile: Doc<"profiles"> }) {
                     {formatNutrientAmount(pickedFood.per100g.protein, "g")}
                   </p>
                 </div>
-                <div className="flex items-end gap-2">
+                <div className="flex flex-wrap items-end gap-2">
                   <div>
                     <label
                       htmlFor="log-food-grams"
@@ -583,7 +584,7 @@ function CaloriesBoard({ profile }: { profile: Doc<"profiles"> }) {
                       step="any"
                       value={foodGrams}
                       onChange={(event) => setFoodGrams(event.target.value)}
-                      className={`${CONTROL_CLASS} data w-24`}
+                      className={`${CONTROL_BASE} data w-24`}
                     />
                   </div>
                   <Button type="submit" disabled={submitting}>
@@ -679,9 +680,9 @@ function CaloriesBoard({ profile }: { profile: Doc<"profiles"> }) {
                       return (
                         <div
                           key={entry._id}
-                          className="flex flex-wrap items-center justify-between gap-3 border-b border-border py-2.5 hover:bg-tile"
+                          className="flex flex-col gap-2 border-b border-border py-3 hover:bg-tile @xl/main:flex-row @xl/main:items-center @xl/main:justify-between"
                         >
-                          <div className="flex min-w-0 flex-1 items-center gap-3">
+                          <div className="flex min-w-0 flex-wrap items-center gap-2.5 @xl/main:flex-1">
                             <span className="data shrink-0 text-[12px] text-muted-foreground">
                               {formatClockTime(entry.at, profile.timeZone)}
                             </span>
@@ -699,20 +700,22 @@ function CaloriesBoard({ profile }: { profile: Doc<"profiles"> }) {
                               </span>
                             )}
                           </div>
-                          <div className="flex items-center gap-3">
-                            <span className="data text-[11px] text-muted-foreground">
-                              {portion}
-                            </span>
-                            <span className="data text-[12px]">
-                              {formatNutrientAmount(
-                                entry.nutrients.kcal,
-                                "kcal",
-                                0,
-                              )}
-                            </span>
-                            <span className="data text-[12px] text-muted-foreground">
-                              P {formatNutrientAmount(entry.nutrients.protein, "g")}
-                            </span>
+                          <div className="flex flex-wrap items-center justify-between gap-3 @xl/main:justify-end">
+                            <div className="flex items-center gap-3">
+                              <span className="data text-[11px] text-muted-foreground">
+                                {portion}
+                              </span>
+                              <span className="data text-[12px]">
+                                {formatNutrientAmount(
+                                  entry.nutrients.kcal,
+                                  "kcal",
+                                  0,
+                                )}
+                              </span>
+                              <span className="data text-[12px] text-muted-foreground">
+                                P {formatNutrientAmount(entry.nutrients.protein, "g")}
+                              </span>
+                            </div>
                             <Button
                               type="button"
                               size="xs"
